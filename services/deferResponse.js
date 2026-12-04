@@ -6,11 +6,11 @@ Object.defineProperty(exports, "__esModule", {
 exports.default = void 0;
 var _q = _interopRequireDefault(require("q"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
-var _default = () => {
+var _default = exports.default = function _default() {
   var deferred = _q.default.defer();
   var customDeferred = {};
   customDeferred.promise = deferred.promise;
-  customDeferred.reject = (statusOrErr, details, err) => {
+  customDeferred.reject = function (statusOrErr, details, err) {
     if (typeof statusOrErr == 'number') {
       deferred.reject({
         status: statusOrErr,
@@ -28,10 +28,9 @@ var _default = () => {
       });
     }
   };
-  customDeferred.resolve = data => {
+  customDeferred.resolve = function (data) {
     deferred.resolve(data);
   };
   return customDeferred;
 };
-exports.default = _default;
 //# sourceMappingURL=deferResponse.js.map

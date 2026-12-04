@@ -7,7 +7,7 @@ exports.default = void 0;
 var _q = _interopRequireDefault(require("q"));
 var _mongodb = require("mongodb");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
-var _default = (dbUrl, dbName) => {
+var _default = exports.default = function _default(dbUrl, dbName) {
   var deferred = _q.default.defer();
   _mongodb.MongoClient.connect(dbUrl, function (err, client) {
     if (err) {
@@ -19,5 +19,4 @@ var _default = (dbUrl, dbName) => {
   });
   return deferred.promise;
 };
-exports.default = _default;
 //# sourceMappingURL=connectMongoDb.js.map

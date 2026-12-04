@@ -118,7 +118,7 @@ let ExpressServer = exports.ExpressServer = /*#__PURE__*/function () {
     key: "startHTTPServer",
     value: function startHTTPServer(httpPort) {
       var deferred = _q.default.defer();
-      this.httpServer.listen(httpPort, () => {
+      this.httpServer.listen(httpPort, function () {
         deferred.resolve();
       });
       return deferred.promise;
@@ -131,7 +131,7 @@ let ExpressServer = exports.ExpressServer = /*#__PURE__*/function () {
         key: credentials.key,
         cert: credentials.cert
       }, this.app);
-      this.httpsServer.listen(httpsPort, () => {
+      this.httpsServer.listen(httpsPort, function () {
         deferred.resolve();
       });
       return deferred.promise;
@@ -139,15 +139,16 @@ let ExpressServer = exports.ExpressServer = /*#__PURE__*/function () {
   }, {
     key: "start",
     value: function start(httpPort, httpsPort, credentials) {
+      var _this = this;
       var deferred = _q.default.defer();
-      this.startHTTPServer(httpPort).then(() => {
+      this.startHTTPServer(httpPort).then(function () {
         if (!httpsPort || !credentials) {
           deferred.resolve({
             http: httpPort
           });
           return;
         }
-        this.startHTTPSServer(httpsPort, credentials).then(() => {
+        _this.startHTTPSServer(httpsPort, credentials).then(function () {
           deferred.resolve({
             http: httpPort,
             https: httpsPort
