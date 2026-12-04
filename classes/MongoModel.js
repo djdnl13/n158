@@ -32,8 +32,9 @@ let MongoModel = exports.MongoModel = /*#__PURE__*/function () {
   return _createClass(MongoModel, [{
     key: "createIndexes",
     value: function createIndexes(indexes) {
-      indexes.forEach(index => {
-        this.collection.createIndex(index.key, index.options);
+      var _this = this;
+      indexes.forEach(function (index) {
+        _this.collection.createIndex(index.key, index.options);
       });
     }
   }, {
@@ -51,16 +52,17 @@ let MongoModel = exports.MongoModel = /*#__PURE__*/function () {
   }, {
     key: "insert",
     value: function insert(data) {
+      var _this2 = this;
       var deferred = (0, _services.deferResponse)();
-      this.validate(data).then(() => {
-        this.collection.insertOne(data, (err, r) => {
+      this.validate(data).then(function () {
+        _this2.collection.insertOne(data, function (err, r) {
           if (err) {
             deferred.reject(500, 'Insertion error on db', err);
             return;
           }
           deferred.resolve(r.ops[0]);
         });
-      }).catch(err => {
+      }).catch(function (err) {
         deferred.reject(400, 'Validation error', err);
       });
       return deferred.promise;
@@ -76,7 +78,7 @@ let MongoModel = exports.MongoModel = /*#__PURE__*/function () {
       var deferred = (0, _services.deferResponse)();
       this.collection.remove({
         _id: new ObjectID(id)
-      }, (err, resp) => {
+      }, function (err, resp) {
         if (err) {
           deferred.reject(500, 'Remove error on db', err);
           return;
@@ -91,7 +93,7 @@ let MongoModel = exports.MongoModel = /*#__PURE__*/function () {
       var deferred = (0, _services.deferResponse)();
       this.collection.findOne({
         _id: new ObjectID(id)
-      }, (err, resp) => {
+      }, function (err, resp) {
         if (err) {
           deferred.reject(500, 'Find error on db', err);
           return;
@@ -109,7 +111,7 @@ let MongoModel = exports.MongoModel = /*#__PURE__*/function () {
     value: function rawUpdate(criteria, updateData, options) {
       options = options || {};
       var deferred = (0, _services.deferResponse)();
-      this.collection.update(criteria, updateData, options, (err, resp) => {
+      this.collection.update(criteria, updateData, options, function (err, resp) {
         if (err) {
           deferred.reject(500, 'Update error on db', err);
           return;
@@ -121,10 +123,11 @@ let MongoModel = exports.MongoModel = /*#__PURE__*/function () {
   }, {
     key: "update",
     value: function update(id, data) {
+      var _this3 = this;
       var deferred = (0, _services.deferResponse)();
-      this.findById(id).then(instance => {
+      this.findById(id).then(function (instance) {
         var keys = _underscore.default.union(Object.keys(instance), Object.keys(data));
-        keys.forEach(attr => {
+        keys.forEach(function (attr) {
           if (attr == '_id') return;
           if (data[attr] === null) {
             instance[attr] = null;
@@ -136,16 +139,16 @@ let MongoModel = exports.MongoModel = /*#__PURE__*/function () {
             instance[attr] = data[attr] || instance[attr];
           }
         });
-        this.collection.update({
+        _this3.collection.update({
           _id: new ObjectID(id)
-        }, instance, (err, resp) => {
+        }, instance, function (err, resp) {
           if (err) {
             deferred.reject(500, 'Update error on db', err);
             return;
           }
           deferred.resolve(instance);
         });
-      }).catch(err => {
+      }).catch(function (err) {
         deferred.reject(err);
       });
       return deferred.promise;
@@ -154,7 +157,7 @@ let MongoModel = exports.MongoModel = /*#__PURE__*/function () {
     key: "findOne",
     value: function findOne(criteria) {
       var deferred = (0, _services.deferResponse)();
-      this.collection.findOne(criteria, (err, r) => {
+      this.collection.findOne(criteria, function (err, r) {
         if (err) {
           deferred.reject(500, 'Find one error on db', err);
           return;
@@ -167,7 +170,7 @@ let MongoModel = exports.MongoModel = /*#__PURE__*/function () {
     key: "findAll",
     value: function findAll(criteria) {
       var deferred = (0, _services.deferResponse)();
-      this.collection.find(criteria, (err, r) => {
+      this.collection.find(criteria, function (err, r) {
         if (err) {
           deferred.reject(500, 'Find error on db', err);
           return;
@@ -180,12 +183,12 @@ let MongoModel = exports.MongoModel = /*#__PURE__*/function () {
     key: "aggregate",
     value: function aggregate(pipeline, options) {
       var deferred = (0, _services.deferResponse)();
-      this.collection.aggregate(pipeline, options, (err, cursor) => {
+      this.collection.aggregate(pipeline, options, function (err, cursor) {
         if (err) {
           deferred.reject(500, 'Aggregate error on db', err);
           return;
         }
-        cursor.get((err, data) => {
+        cursor.get(function (err, data) {
           if (err) {
             deferred.reject(500, 'Cursor error on db', err);
             return;

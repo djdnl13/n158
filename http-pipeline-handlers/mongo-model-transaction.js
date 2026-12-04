@@ -6,12 +6,12 @@ Object.defineProperty(exports, "__esModule", {
 exports.default = void 0;
 var _q = _interopRequireDefault(require("q"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
-var _default = (context, next, finish) => {
+var _default = exports.default = function _default(context, next, finish) {
   var CurrentModel = context.params.model;
   var model = new CurrentModel(context.params.db);
-  var resolveParamPath = (obj, paramPath) => {
+  var resolveParamPath = function (obj, paramPath) {
     var buffObj = obj;
-    paramPath.split('.').forEach(k => {
+    paramPath.split('.').forEach(function (k) {
       // buffObj = (typeof buffObj[k] == 'undefined') ? {} : buffObj[k];
       switch (typeof buffObj[k]) {
         case 'undefined':
@@ -27,7 +27,7 @@ var _default = (context, next, finish) => {
     });
     return buffObj;
   };
-  var resolveAttributes = value => {
+  var resolveAttributes = function (value) {
     var fValue;
     if (typeof value == 'object') {
       fValue = JSON.parse(JSON.stringify(value));
@@ -46,11 +46,11 @@ var _default = (context, next, finish) => {
       }
     } else if (typeof fValue == 'object') {
       if (!Array.isArray(fValue)) {
-        Object.keys(fValue).forEach(k => {
+        Object.keys(fValue).forEach(function (k) {
           fValue[k] = resolveAttributes(fValue[k]);
         });
       } else {
-        fValue = fValue.map(item => {
+        fValue = fValue.map(function (item) {
           return resolveAttributes(item);
         });
       }
@@ -71,11 +71,10 @@ var _default = (context, next, finish) => {
     rf(404, 'Model transaction not found');
     return;
   }
-  model[context.params.transaction].apply(model, transactionParams).then(resp => {
+  model[context.params.transaction].apply(model, transactionParams).then(function (resp) {
     rf(200, resp);
-  }).catch(resp => {
+  }).catch(function (resp) {
     rf(resp.status || 500, resp);
   });
 };
-exports.default = _default;
 //# sourceMappingURL=mongo-model-transaction.js.map

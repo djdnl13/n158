@@ -10,7 +10,7 @@
   "scripts": {
     "compile": "babel ./src/resources -s --out-dir .",
     "prepublishOnly": "npm run compile",
-    "test": "node test/cli-injection.test.js && node test/http-pipeline.test.js"
+    "test": "node test/cli-injection.test.js && node test/http-pipeline.test.js && node test/compat.test.js"
   },
   "author": "",
   "license": "ISC",

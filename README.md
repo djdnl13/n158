@@ -167,17 +167,18 @@ These behave the same as in 1.4.1. Keep them in mind when exposing models over H
 ```bash
 nvm use            # Node 14
 npm ci
-npm test           # CLI injection tests + HTTP pipeline tests
+npm test           # CLI injection, HTTP pipeline and compatibility tests
 npm run compile    # src/resources -> classes/, services/, http-pipeline-handlers/
 ```
 
 - The compiled files are committed because they are what consumers load. After changing
   anything in `src/resources`, run `npm run compile` and commit the output; CI fails if they're
   out of date.
-- `babel.config.json` targets Node 14 but **keeps classes compiled to ES5 functions**.
-  Consumers that compile their own code with Babel 6 (`es2015`) subclass `MongoModel` by
-  calling its constructor as a function, which throws on a native `class`.
-  `test/http-pipeline.test.js` covers this.
+- `babel.config.json` targets Node 14 but **keeps classes and arrow functions compiled to plain
+  ES5 functions**, as Babel 6 (`es2015`) did in 1.4.1. Consumers rely on that: they call
+  `new deferResponse()` and subclass `MongoModel` by calling its constructor as a function, and
+  both throw on a native arrow function or class. `test/compat.test.js` checks that every export
+  and class method can still be called with `new`.
 - CI (`.github/workflows/test.yml`) runs on Linux and Windows with Node 14.
 
 ## Changelog
@@ -189,7 +190,8 @@ npm run compile    # src/resources -> classes/, services/, http-pipeline-handler
 - Remove `shelljs` and `yargs`. Update `body-parser`, `compression`, `cookie-parser`,
   `js-yaml`, `jsonschema`, `mongodb`, `morgan` and `underscore` to patched versions (same major
   versions). Declare `express`, which the library always required. All versions are pinned.
-- Build with Babel 7 targeting Node 14 (classes still compiled to ES5).
+- Build with Babel 7 targeting Node 14 (classes and arrow functions still compiled to ES5
+  functions, so `new deferResponse()` and ES5 subclasses keep working).
 - Add `npm test` and CI.
 - Add `bodyParser.json` / `bodyParser.urlencoded` per server in the settings to set body size
   limits (default unchanged: 100kb).

@@ -58,14 +58,16 @@ let ProcessHandler = exports.ProcessHandler = /*#__PURE__*/function () {
   }, {
     key: "_setupVars",
     value: function _setupVars() {
-      Object.keys(this.settings.vars || {}).forEach(k => {
-        this.set(k, this.settings.vars[k]);
+      var _this = this;
+      Object.keys(this.settings.vars || {}).forEach(function (k) {
+        _this.set(k, _this.settings.vars[k]);
       });
     }
   }, {
     key: "_resolveHandler",
     value: function _resolveHandler(pipelineItemData, routeSettings) {
-      return (req, res, next) => {
+      var _this2 = this;
+      return function (req, res, next) {
         req.locals = req.locals || {};
         if (pipelineItemData.skipWhenErrors && req.locals.status) {
           var sType = Math.floor(req.locals.status / 100);
@@ -74,29 +76,29 @@ let ProcessHandler = exports.ProcessHandler = /*#__PURE__*/function () {
             return;
           }
         }
-        var procSelf = this;
+        var procSelf = _this2;
         pipelineItemData.handler({
-          processGet: key => {
+          processGet: function (key) {
             return procSelf.get(key);
           },
-          processSet: (key, value) => {
+          processSet: function (key, value) {
             return procSelf.set(key, value);
           },
           params: pipelineItemData.params || {},
           routeSettings: routeSettings,
           req: req,
           res: res,
-          set: (key, value) => {
+          set: function (key, value) {
             req.locals[key] = value;
           },
-          get: key => {
+          get: function (key) {
             return req.locals[key];
           }
-        }, (status, data) => {
+        }, function (status, data) {
           req.locals.status = status;
           req.locals.data = data;
           next();
-        }, (status, data) => {
+        }, function (status, data) {
           var fStatus = status || req.locals.status || 200;
           var fData = data || req.locals.data || {};
           res.status(fStatus);
@@ -108,6 +110,7 @@ let ProcessHandler = exports.ProcessHandler = /*#__PURE__*/function () {
   }, {
     key: "_attachHTTPServer",
     value: function _attachHTTPServer(name, serverSettings) {
+      var _this3 = this;
       // Init server
       var server = new _ExpressServer.ExpressServer({
         bodyParser: serverSettings.bodyParser,
@@ -117,15 +120,15 @@ let ProcessHandler = exports.ProcessHandler = /*#__PURE__*/function () {
       this.httpServersMap[name].settings = serverSettings;
       this.httpServersMap[name].server = server;
       // Setup routers
-      serverSettings.routers.forEach(routerData => {
+      serverSettings.routers.forEach(function (routerData) {
         server.addRouter(routerData.name, routerData.path);
-        routerData.routes.forEach(routeData => {
+        routerData.routes.forEach(function (routeData) {
           routeData.pipeline.push({
-            handler: (context, next, finish) => {
+            handler: function (context, next, finish) {
               finish();
             }
           });
-          routeData.pipeline.forEach(pipelineItemData => {
+          routeData.pipeline.forEach(function (pipelineItemData) {
             var handlerSetup = {
               method: routeData.method,
               path: routeData.path
@@ -133,7 +136,7 @@ let ProcessHandler = exports.ProcessHandler = /*#__PURE__*/function () {
             if (pipelineItemData.staticsPath) {
               handlerSetup.staticsPath = pipelineItemData.staticsPath;
             } else {
-              handlerSetup.handler = this._resolveHandler(pipelineItemData, routeData);
+              handlerSetup.handler = _this3._resolveHandler(pipelineItemData, routeData);
             }
             server.addRoute(routerData.name, handlerSetup);
           });
@@ -143,20 +146,21 @@ let ProcessHandler = exports.ProcessHandler = /*#__PURE__*/function () {
   }, {
     key: "_resolveSettings",
     value: function _resolveSettings(settings) {
+      var _this4 = this;
       var VAR_CHAR = '$';
-      var r = value => {
+      var r = function (value) {
         var fValue = value;
         if (typeof value == 'string') {
           if (value[0] == VAR_CHAR) {
-            fValue = this.get(value.substring(1, value.length));
+            fValue = _this4.get(value.substring(1, value.length));
           }
         } else if (typeof value == 'object') {
           if (!Array.isArray(value)) {
-            Object.keys(value).forEach(k => {
+            Object.keys(value).forEach(function (k) {
               value[k] = r(value[k]);
             });
           } else {
-            value = value.map(item => {
+            value = value.map(function (item) {
               return r(item);
             });
           }
@@ -168,20 +172,22 @@ let ProcessHandler = exports.ProcessHandler = /*#__PURE__*/function () {
   }, {
     key: "_setupHTTPServers",
     value: function _setupHTTPServers() {
+      var _this5 = this;
       var settings = this._resolveSettings(this.settings);
-      settings.httpServers.forEach(httpServerData => {
-        this._attachHTTPServer(httpServerData.name, httpServerData);
+      settings.httpServers.forEach(function (httpServerData) {
+        _this5._attachHTTPServer(httpServerData.name, httpServerData);
       });
     }
   }, {
     key: "startHTTPServers",
     value: function startHTTPServers(credentials) {
+      var _this6 = this;
       this._setupHTTPServers();
-      return Promise.all(Object.keys(this.httpServersMap).map(serverName => {
-        var buffServer = this.httpServersMap[serverName].server;
-        var buffServerSettings = this.httpServersMap[serverName].settings;
-        return new Promise(resolve => {
-          buffServer.start(buffServerSettings.ports.http, buffServerSettings.ports.https, credentials).then(ports => {
+      return Promise.all(Object.keys(this.httpServersMap).map(function (serverName) {
+        var buffServer = _this6.httpServersMap[serverName].server;
+        var buffServerSettings = _this6.httpServersMap[serverName].settings;
+        return new Promise(function (resolve) {
+          buffServer.start(buffServerSettings.ports.http, buffServerSettings.ports.https, credentials).then(function (ports) {
             resolve({
               serverName: serverName,
               ports: ports
