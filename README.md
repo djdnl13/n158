@@ -77,6 +77,9 @@ const { modelMongoTransaction } = require('n158/http-pipeline-handlers');
   `{ key, options }` created on construction.
 - **`deferResponse()`**: a deferred whose `reject(status, details, err)` produces the
   `{ status, details, error }` shape the pipeline turns into an HTTP response.
+- **`connectMongoDb(dbUrl, dbName, options)`**: connects with the mongodb 3.x driver and resolves
+  to the db. `useNewUrlParser` and `useUnifiedTopology` are on by default; `options` is passed
+  to `MongoClient.connect` and overrides them.
 
 Example settings (from `test/settings.yaml`):
 
@@ -187,6 +190,14 @@ npm run compile    # src/resources -> classes/, services/, http-pipeline-handler
 - CI (`.github/workflows/test.yml`) runs on Linux and Windows with Node 14.
 
 ## Changelog
+
+### 1.5.0
+
+- Add `includeSubpaths` to pipeline steps, to guard the files under a `staticsPath`.
+- `connectMongoDb` now uses the driver's unified topology by default, and takes an optional third
+  argument with `MongoClient.connect` options. With the unified topology, an unreachable server
+  is reported after `serverSelectionTimeoutMS` (30 seconds by default). Pass
+  `{ useUnifiedTopology: false }` to keep the legacy topology.
 
 ### 1.4.2
 
