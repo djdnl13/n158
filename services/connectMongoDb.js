@@ -7,9 +7,15 @@ exports.default = void 0;
 var _q = _interopRequireDefault(require("q"));
 var _mongodb = require("mongodb");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
-var _default = exports.default = function _default(dbUrl, dbName) {
+// options are passed to MongoClient.connect and override these defaults, e.g.
+// { useUnifiedTopology: false } goes back to the driver's legacy topology.
+var _default = exports.default = function _default(dbUrl, dbName, options) {
   var deferred = _q.default.defer();
-  _mongodb.MongoClient.connect(dbUrl, function (err, client) {
+  var connectOptions = Object.assign({
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+  }, options);
+  _mongodb.MongoClient.connect(dbUrl, connectOptions, function (err, client) {
     if (err) {
       deferred.reject(err);
       return;

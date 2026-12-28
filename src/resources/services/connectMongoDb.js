@@ -1,9 +1,15 @@
 import q from 'q';
 import {MongoClient} from 'mongodb';
 
-export default (dbUrl, dbName) => {
+// options are passed to MongoClient.connect and override these defaults, e.g.
+// { useUnifiedTopology: false } goes back to the driver's legacy topology.
+export default (dbUrl, dbName, options) => {
 	var deferred = q.defer();
-	MongoClient.connect(dbUrl, function (err, client) {
+	var connectOptions = Object.assign({
+		useNewUrlParser: true,
+		useUnifiedTopology: true
+	}, options);
+	MongoClient.connect(dbUrl, connectOptions, function (err, client) {
 		if (err) {
 			deferred.reject(err);
 			return;
